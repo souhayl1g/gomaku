@@ -12,8 +12,11 @@ export class Board {
   inBounds(x, y) { return x >= 0 && x < SIZE && y >= 0 && y < SIZE; }
   get(x, y) { return this.cells[this.idx(x, y)]; }
   place(x, y, player) {
-    if (this.cells[this.idx(x, y)] === EMPTY) this.count++;
-    this.cells[this.idx(x, y)] = player;
+    const i = this.idx(x, y);
+    const old = this.cells[i];
+    if (old === EMPTY && player !== EMPTY) this.count++;
+    else if (old !== EMPTY && player === EMPTY) this.count--;
+    this.cells[i] = player;
   }
   isFull() { return this.count >= SIZE * SIZE; }
   clone() { return new Board(this.cells); }

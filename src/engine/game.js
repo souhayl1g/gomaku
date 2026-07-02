@@ -34,7 +34,6 @@ export class Game {
     if (!last) return false;
     const [x, y] = last;
     this.board.place(x, y, EMPTY);
-    this.board.count--;
     this.status = 'ongoing';
     this.winningLine = null;
     this.current = (this.history.length % 2 === 0) ? BLACK : WHITE;
