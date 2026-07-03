@@ -45,3 +45,10 @@ test('undo restores previous state and turn', () => {
   assert.equal(g.board.get(8, 8), 0);
   assert.equal(g.history.length, 1);
 });
+test('19x19 game wins with five in a row', () => {
+  const g = new Game(19);
+  assert.equal(g.board.size, 19);
+  for (let x = 10; x < 14; x++) { g.play(x, 18); g.play(x, 0); }
+  const r = g.play(14, 18);
+  assert.equal(r.status, 'black_win');
+});

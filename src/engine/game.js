@@ -1,9 +1,9 @@
-import { Board, BLACK, WHITE, EMPTY } from './board.js';
+import { Board, SIZE, BLACK, WHITE, EMPTY } from './board.js';
 import { checkWin } from './rules.js';
 
 export class Game {
-  constructor() {
-    this.board = new Board();
+  constructor(size = SIZE) {
+    this.board = new Board(size);
     this.current = BLACK;
     this.status = 'ongoing';
     this.history = [];

@@ -35,3 +35,19 @@ test('isFull reports full board', () => {
     for (let y = 0; y < SIZE; y++) b.place(x, y, BLACK);
   assert.equal(b.isFull(), true);
 });
+test('board accepts a custom size', () => {
+  const b = new Board(19);
+  assert.equal(b.size, 19);
+  assert.equal(b.inBounds(18, 18), true);
+  assert.equal(b.inBounds(19, 0), false);
+  b.place(18, 18, BLACK);
+  assert.equal(b.get(18, 18), BLACK);
+});
+test('custom-size clone preserves size and is independent', () => {
+  const b = new Board(19);
+  b.place(10, 10, WHITE);
+  const c = b.clone();
+  assert.equal(c.size, 19);
+  c.place(0, 0, BLACK);
+  assert.equal(b.get(0, 0), EMPTY);
+});
