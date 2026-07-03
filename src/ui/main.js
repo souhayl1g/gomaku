@@ -71,8 +71,8 @@ function aiMove() {
   aiThinking = true;
   statusEl.textContent = 'AI thinking…';
   setTimeout(() => {
-    const [x, y] = bestMove(game);
-    game.play(x, y);
+    const move = bestMove(game);
+    if (move) game.play(move[0], move[1]);
     aiThinking = false;
     redraw();
   }, 30);

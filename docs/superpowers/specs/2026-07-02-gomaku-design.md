@@ -44,7 +44,7 @@ gomaku/
       rules.js     checkWin(board, x, y, player), run-length ≥5 on 4 axes
       game.js      turn state machine: current player, status, history, undo
     ai/
-      ai.js        threat scoring + minimax(depth 3-4) + alpha-beta, move ordering
+      ai.js        threat scoring + minimax(depth 2) + alpha-beta, move ordering
     ui/
       render.js    canvas draw: grid, stones, hover ghost, last-move dot, win-line
       controls.js  mode menu, input handling, undo, timer, end screens
@@ -73,8 +73,10 @@ rules, updates state, records history, flips turn, sets status
 
 **ai/ai.js** — `bestMove(game)` for the AI's color. Static evaluation scores
 threat patterns (open/closed 2/3/4) for self minus weighted opponent threats.
-Minimax depth 3–4 with alpha-beta pruning; candidate moves restricted to cells
-adjacent to existing stones (ordered by heuristic score) to keep search fast.
+Minimax depth 2 with alpha-beta pruning; candidate moves restricted to cells
+near existing stones and ordered by a threat-symmetric heuristic (a cell's value
+to either side) so defensive squares are searched, not pruned — keeps play both
+competent and instant (<150ms/move).
 
 **ui/render.js** — Canvas rendering: wood-grain board, gridlines + star points,
 stones with drop animation, translucent ghost stone on hover, last-move marker,
