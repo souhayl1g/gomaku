@@ -104,7 +104,7 @@ canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const [x, y] = renderer.toBoard(e.clientX - r.left, e.clientY - r.top);
   const res = game.play(x, y);
-  if (!res.ok) return;
+  if (!res.ok) { sound.blip(); return; }
   sound.place();
   if (game.status !== 'ongoing') sound.win();
   redraw(); updateHistory();
@@ -128,8 +128,11 @@ function aiMove() {
 
 undoBtn.addEventListener('click', () => {
   if (!game || aiThinking) return;
-  game.undo();
-  if (mode === 'pvai') game.undo();
+  // In PvAI, undo back to the human's turn: remove the AI reply and, when the
+  // last move was the human's own (e.g. after a history jump), just that one —
+  // instead of a fixed double-pop that could desync whose turn it is.
+  let moved = game.undo();
+  if (mode === 'pvai') while (moved && game.current !== humanColor) moved = game.undo();
   redraw(); updateHistory();
 });
 restartBtn.addEventListener('click', () => menuEl.classList.remove('hidden'));
