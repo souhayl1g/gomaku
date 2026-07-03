@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gomaku — Five in a Row</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <h1>Gomaku</h1>
+    <div class="bar">
+      <span id="status">Choose a mode</span>
+      <span class="spacer"></span>
+      <span id="timer">0s</span>
+      <button id="undo">Undo</button>
+      <button id="restart">Menu</button>
+    </div>
+    <div class="stage">
+      <canvas id="board" width="600" height="600"></canvas>
+      <div id="menu" class="menu">
+        <h2>New Game</h2>
+        <button data-mode="pvp">Two Players</button>
+        <button data-mode="pvai" data-color="black">Vs AI — I play Black</button>
+        <button data-mode="pvai" data-color="white">Vs AI — I play White</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/ui/main.js"></script>
+</body>
+</html>

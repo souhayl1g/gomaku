@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 20%, #2a2f3a, #14161c);
+  color: #e8e8ec; font-family: system-ui, sans-serif;
+}
+.app { text-align: center; }
+h1 { letter-spacing: 4px; font-weight: 700; margin: 12px 0; }
+.bar {
+  display: flex; align-items: center; gap: 10px; margin: 8px auto; width: 600px;
+}
+.spacer { flex: 1; }
+.bar button {
+  background: #3a4152; color: #e8e8ec; border: 0; padding: 8px 14px;
+  border-radius: 8px; cursor: pointer;
+}
+.bar button:hover { background: #4a5468; }
+.stage { position: relative; width: 600px; height: 600px; }
+canvas { border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); cursor: pointer; }
+.menu {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
+  background: rgba(10,12,16,0.82); border-radius: 10px; backdrop-filter: blur(3px);
+}
+.menu.hidden { display: none; }
+.menu h2 { margin: 0 0 8px; }
+.menu button {
+  background: #e8b96a; color: #201400; border: 0; padding: 12px 20px;
+  font-size: 16px; border-radius: 10px; cursor: pointer; font-weight: 600;
+}
+.menu button:hover { background: #f0c880; }
