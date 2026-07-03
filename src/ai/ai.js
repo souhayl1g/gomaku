@@ -1,10 +1,14 @@
 import { SIZE, EMPTY, BLACK, WHITE } from '../engine/board.js';
 import { checkWin } from '../engine/rules.js';
 
+// The AI reverts trial moves with board.place(x, y, EMPTY); Board.place
+// self-maintains its stone count, so no manual count bookkeeping is needed here.
+
 const DIRS = [ [1, 0], [0, 1], [1, 1], [1, -1] ];
 
 function opponent(p) { return p === BLACK ? WHITE : BLACK; }
 
+// Value of a single same-color run of `len` stones with `open` free ends.
 function runValue(len, open) {
   if (len >= 5) return 1000000;
   if (open === 0) return 0;
@@ -14,6 +18,7 @@ function runValue(len, open) {
   return open === 2 ? 10 : 2;
 }
 
+// Sum threat value of every maximal run for `player`, counted once at its start.
 function scoreFor(board, player) {
   let score = 0;
   for (let y = 0; y < SIZE; y++) {
@@ -34,11 +39,12 @@ function scoreFor(board, player) {
   return score;
 }
 
-function evaluate(board, player) {
-  return scoreFor(board, player) - scoreFor(board, opponent(player)) * 1.1;
+function evaluate(board, me) {
+  return scoreFor(board, me) - scoreFor(board, opponent(me)) * 1.1;
 }
 
-function candidates(board) {
+// Empty cells within `radius` of any stone (center on an empty board).
+function candidates(board, radius) {
   const seen = new Set();
   const out = [];
   let any = false;
@@ -46,8 +52,8 @@ function candidates(board) {
     for (let x = 0; x < SIZE; x++) {
       if (board.get(x, y) === EMPTY) continue;
       any = true;
-      for (let dy = -2; dy <= 2; dy++) {
-        for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
           const nx = x + dx, ny = y + dy;
           if (!board.inBounds(nx, ny) || board.get(nx, ny) !== EMPTY) continue;
           const key = ny * SIZE + nx;
@@ -61,25 +67,34 @@ function candidates(board) {
   return out;
 }
 
-function shallow(board, [x, y], player) {
-  board.place(x, y, player);
-  const s = scoreFor(board, player);
+// Rank a cell by BOTH the mover's gain AND the opponent's threat there, so
+// critical defensive squares surface into the search instead of being pruned.
+function moveScore(board, x, y, me) {
+  const opp = opponent(me);
+  board.place(x, y, me);
+  const gain = scoreFor(board, me);
   board.place(x, y, EMPTY);
-  return s;
+  board.place(x, y, opp);
+  const deny = scoreFor(board, opp);
+  board.place(x, y, EMPTY);
+  return gain + deny;
+}
+
+function ordered(board, cand, mover, limit) {
+  cand.sort((a, b) => moveScore(board, b[0], b[1], mover) - moveScore(board, a[0], a[1], mover));
+  return cand.slice(0, Math.min(cand.length, limit));
 }
 
 function minimax(board, depth, alpha, beta, maxing, me) {
-  const cand = candidates(board);
+  const cand = candidates(board, 1);
   if (depth === 0 || cand.length === 0) return evaluate(board, me);
-  const player = maxing ? me : opponent(me);
-  cand.sort((a, b) => shallow(board, b, player) - shallow(board, a, player));
-  const limit = Math.min(cand.length, 12);
+  const mover = maxing ? me : opponent(me);
+  const moves = ordered(board, cand, mover, 8);
   if (maxing) {
     let best = -Infinity;
-    for (let i = 0; i < limit; i++) {
-      const [x, y] = cand[i];
-      board.place(x, y, player);
-      const won = checkWin(board, x, y, player);
+    for (const [x, y] of moves) {
+      board.place(x, y, mover);
+      const won = checkWin(board, x, y, mover);
       const val = won ? 1000000 - (4 - depth) : minimax(board, depth - 1, alpha, beta, false, me);
       board.place(x, y, EMPTY);
       if (val > best) best = val;
@@ -89,10 +104,9 @@ function minimax(board, depth, alpha, beta, maxing, me) {
     return best;
   } else {
     let best = Infinity;
-    for (let i = 0; i < limit; i++) {
-      const [x, y] = cand[i];
-      board.place(x, y, player);
-      const won = checkWin(board, x, y, player);
+    for (const [x, y] of moves) {
+      board.place(x, y, mover);
+      const won = checkWin(board, x, y, mover);
       const val = won ? -1000000 + (4 - depth) : minimax(board, depth - 1, alpha, beta, true, me);
       board.place(x, y, EMPTY);
       if (val < best) best = val;
@@ -106,13 +120,16 @@ function minimax(board, depth, alpha, beta, maxing, me) {
 export function bestMove(game) {
   const me = game.current;
   const board = game.board;
-  const cand = candidates(board);
+  const cand = candidates(board, 2);
+  if (cand.length === 0) return null;
+  // immediate win: scan every candidate
   for (const [x, y] of cand) {
     board.place(x, y, me);
     const won = checkWin(board, x, y, me);
     board.place(x, y, EMPTY);
     if (won) return [x, y];
   }
+  // immediate block: scan every candidate
   const opp = opponent(me);
   for (const [x, y] of cand) {
     board.place(x, y, opp);
@@ -121,10 +138,8 @@ export function bestMove(game) {
     if (won) return [x, y];
   }
   let best = -Infinity, move = cand[0];
-  cand.sort((a, b) => shallow(board, b, me) - shallow(board, a, me));
-  const limit = Math.min(cand.length, 14);
-  for (let i = 0; i < limit; i++) {
-    const [x, y] = cand[i];
+  const moves = ordered(board, cand, me, 12);
+  for (const [x, y] of moves) {
     board.place(x, y, me);
     const won = checkWin(board, x, y, me);
     const val = won ? 1000000 : minimax(board, 2, -Infinity, Infinity, false, me);

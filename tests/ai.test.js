@@ -32,3 +32,15 @@ test('AI blocks opponent open four', () => {
   const [x, y] = bestMove(g);
   assert.ok((x === 2 && y === 5) || (x === 7 && y === 5), `expected block, got ${x},${y}`);
 });
+
+test('AI blocks a developing open three', () => {
+  const g = new Game();
+  // white builds an open three at y=7 (x=5,6,7); black plays 3 isolated
+  // corners that form no threat of their own, so blocking is clearly best.
+  g.play(0, 0);  g.play(5, 7);
+  g.play(0, 14); g.play(6, 7);
+  g.play(14, 0); g.play(7, 7);
+  // black to move; white open three, block ends are (4,7) or (8,7)
+  const [x, y] = bestMove(g);
+  assert.ok((x === 4 && y === 7) || (x === 8 && y === 7), `expected open-three block, got ${x},${y}`);
+});
