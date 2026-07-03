@@ -6,25 +6,28 @@ body {
 }
 .app { text-align: center; }
 h1 { letter-spacing: 4px; font-weight: 700; margin: 12px 0; }
-.bar {
-  display: flex; align-items: center; gap: 10px; margin: 8px auto; width: 600px;
-}
+.bar { display: flex; align-items: center; gap: 10px; margin: 8px auto; width: 796px; max-width: 100%; }
 .spacer { flex: 1; }
-.bar button {
-  background: #3a4152; color: #e8e8ec; border: 0; padding: 8px 14px;
-  border-radius: 8px; cursor: pointer;
-}
+.bar button { background: #3a4152; color: #e8e8ec; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
 .bar button:hover { background: #4a5468; }
+.layout { display: flex; gap: 16px; align-items: flex-start; }
 .stage { position: relative; width: 600px; height: 600px; }
-canvas { border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); cursor: pointer; }
+canvas { border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); cursor: pointer; display: block; }
 .menu {
-  position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
-  background: rgba(10,12,16,0.82); border-radius: 10px; backdrop-filter: blur(3px);
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+  gap: 16px; background: rgba(10,12,16,0.86); border-radius: 10px; backdrop-filter: blur(3px); padding: 20px;
 }
 .menu.hidden { display: none; }
-.menu h2 { margin: 0 0 8px; }
-.menu button {
-  background: #e8b96a; color: #201400; border: 0; padding: 12px 20px;
-  font-size: 16px; border-radius: 10px; cursor: pointer; font-weight: 600;
-}
-.menu button:hover { background: #f0c880; }
+.menu h2 { margin: 0; }
+.opt label { display: block; font-size: 12px; opacity: 0.7; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.opts { display: flex; gap: 8px; justify-content: center; }
+.opts button { background: #2f3542; color: #e8e8ec; border: 1px solid #454d5e; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.opts button.sel { background: #e8b96a; color: #201400; border-color: #e8b96a; font-weight: 600; }
+.starts { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.starts button { background: #e8b96a; color: #201400; border: 0; padding: 12px 20px; font-size: 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.starts button:hover { background: #f0c880; }
+.panel { width: 180px; height: 600px; background: rgba(20,24,32,0.7); border-radius: 10px; padding: 12px; text-align: left; display: flex; flex-direction: column; }
+.panel h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+#history { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; font-family: ui-monospace, monospace; font-size: 13px; }
+#history li { padding: 3px 6px; border-radius: 5px; cursor: pointer; }
+#history li:hover { background: #3a4152; }
