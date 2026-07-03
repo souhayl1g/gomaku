@@ -44,3 +44,30 @@ test('AI blocks a developing open three', () => {
   const [x, y] = bestMove(g);
   assert.ok((x === 4 && y === 7) || (x === 8 && y === 7), `expected open-three block, got ${x},${y}`);
 });
+
+test('easy (depth 1) still takes an immediate win', () => {
+  const g = new Game();
+  g.play(3, 7); g.play(0, 0);
+  g.play(4, 7); g.play(1, 0);
+  g.play(5, 7); g.play(2, 0);
+  g.play(6, 7); g.play(3, 0);
+  const [x, y] = bestMove(g, 1);
+  const r = g.play(x, y);
+  assert.equal(r.status, 'black_win');
+});
+test('hard (depth 3) blocks an open four', () => {
+  const g = new Game();
+  g.play(0, 0); g.play(3, 5);
+  g.play(0, 1); g.play(4, 5);
+  g.play(0, 2); g.play(5, 5);
+  g.play(10, 10); g.play(6, 5);
+  const [x, y] = bestMove(g, 3);
+  assert.ok((x === 2 && y === 5) || (x === 7 && y === 5), `expected block, got ${x},${y}`);
+});
+test('AI returns an in-bounds legal move on a 19x19 board', () => {
+  const g = new Game(19);
+  g.play(9, 9);          // black
+  const [x, y] = bestMove(g, 2); // white
+  assert.ok(g.board.inBounds(x, y));
+  assert.equal(g.board.get(x, y), 0);
+});

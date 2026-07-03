@@ -1,14 +1,13 @@
-import { SIZE, EMPTY, BLACK, WHITE } from '../engine/board.js';
+import { EMPTY, BLACK, WHITE } from '../engine/board.js';
 import { checkWin } from '../engine/rules.js';
 
-// The AI reverts trial moves with board.place(x, y, EMPTY); Board.place
-// self-maintains its stone count, so no manual count bookkeeping is needed here.
+// Trial moves are reverted with board.place(x, y, EMPTY); Board.place
+// self-maintains its stone count, so no manual count bookkeeping is needed.
 
 const DIRS = [ [1, 0], [0, 1], [1, 1], [1, -1] ];
 
 function opponent(p) { return p === BLACK ? WHITE : BLACK; }
 
-// Value of a single same-color run of `len` stones with `open` free ends.
 function runValue(len, open) {
   if (len >= 5) return 1000000;
   if (open === 0) return 0;
@@ -18,11 +17,11 @@ function runValue(len, open) {
   return open === 2 ? 10 : 2;
 }
 
-// Sum threat value of every maximal run for `player`, counted once at its start.
 function scoreFor(board, player) {
+  const S = board.size;
   let score = 0;
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
       if (board.get(x, y) !== player) continue;
       for (const [dx, dy] of DIRS) {
         const px = x - dx, py = y - dy;
@@ -43,27 +42,27 @@ function evaluate(board, me) {
   return scoreFor(board, me) - scoreFor(board, opponent(me)) * 1.1;
 }
 
-// Empty cells within `radius` of any stone (center on an empty board).
 function candidates(board, radius) {
+  const S = board.size;
   const seen = new Set();
   const out = [];
   let any = false;
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
       if (board.get(x, y) === EMPTY) continue;
       any = true;
       for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) {
           const nx = x + dx, ny = y + dy;
           if (!board.inBounds(nx, ny) || board.get(nx, ny) !== EMPTY) continue;
-          const key = ny * SIZE + nx;
+          const key = ny * S + nx;
           if (seen.has(key)) continue;
           seen.add(key); out.push([nx, ny]);
         }
       }
     }
   }
-  if (!any) return [[7, 7]];
+  if (!any) { const m = Math.floor(S / 2); return [[m, m]]; }
   return out;
 }
 
@@ -117,19 +116,18 @@ function minimax(board, depth, alpha, beta, maxing, me) {
   }
 }
 
-export function bestMove(game) {
+// depth: extra plies searched after the AI's own move. 1=easy, 2=medium, 3=hard.
+export function bestMove(game, depth = 2) {
   const me = game.current;
   const board = game.board;
   const cand = candidates(board, 2);
   if (cand.length === 0) return null;
-  // immediate win: scan every candidate
   for (const [x, y] of cand) {
     board.place(x, y, me);
     const won = checkWin(board, x, y, me);
     board.place(x, y, EMPTY);
     if (won) return [x, y];
   }
-  // immediate block: scan every candidate
   const opp = opponent(me);
   for (const [x, y] of cand) {
     board.place(x, y, opp);
@@ -142,7 +140,7 @@ export function bestMove(game) {
   for (const [x, y] of moves) {
     board.place(x, y, me);
     const won = checkWin(board, x, y, me);
-    const val = won ? 1000000 : minimax(board, 2, -Infinity, Infinity, false, me);
+    const val = won ? 1000000 : minimax(board, depth, -Infinity, Infinity, false, me);
     board.place(x, y, EMPTY);
     if (val > best) { best = val; move = [x, y]; }
   }
